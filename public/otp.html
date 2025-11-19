@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OTP Verification - REBUILD</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', Arial, sans-serif;
+            background: linear-gradient(135deg, #1f2a44 0%, #34495e 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .otp-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            max-width: 450px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .logo {
+            color: #1f2a44;
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+
+        .otp-title {
+            color: #2c3e50;
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        .otp-description {
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+
+        .email-display {
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #e9ecef;
+        }
+
+        .email-display strong {
+            color: #1f2a44;
+        }
+
+        .otp-inputs {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .otp-input {
+            width: 60px;
+            height: 60px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #2c3e50;
+            background: #f8f9fa;
+            transition: all 0.3s ease;
+        }
+
+        .otp-input:focus {
+            border-color: #3498db;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+            outline: none;
+            transform: translateY(-2px);
+        }
+
+        .otp-input.filled {
+            border-color: #27ae60;
+            background: #f0fff4;
+        }
+
+        .otp-input.error {
+            border-color: #e74c3c;
+            background: #fef0f0;
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-5px);
+            }
+
+            75% {
+                transform: translateX(5px);
+            }
+        }
+
+        .verify-btn {
+            background: linear-gradient(135deg, #27ae60, #219150);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .verify-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(39, 174, 96, 0.3);
+        }
+
+        .verify-btn:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .resend-section {
+            margin-bottom: 20px;
+        }
+
+        .resend-text {
+            color: #7f8c8d;
+            margin-bottom: 10px;
+        }
+
+        .resend-btn {
+            background: none;
+            border: 2px solid #3498db;
+            color: #3498db;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .resend-btn:hover {
+            background: #3498db;
+            color: white;
+        }
+
+        .resend-btn:disabled {
+            border-color: #bdc3c7;
+            color: #bdc3c7;
+            cursor: not-allowed;
+        }
+
+        .timer {
+            color: #e74c3c;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-weight: 500;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #ffffff;
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .otp-container {
+                padding: 30px 20px;
+            }
+
+            .otp-input {
+                width: 50px;
+                height: 50px;
+                font-size: 1.2rem;
+            }
+
+            .otp-inputs {
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="otp-container">
+        <div class="logo">REBUILD</div>
+        <div class="subtitle">Construction Materials Marketplace</div>
+
+        <h2 class="otp-title">Verify Your Account</h2>
+
+        <div class="email-display" id="emailDisplay">
+            Code sent to: <strong id="userEmail">Loading...</strong>
+        </div>
+
+        <p class="otp-description">
+            Enter the 4-digit verification code that was sent to your email address.
+        </p>
+
+        <form id="otpForm">
+            <div class="otp-inputs">
+                <input type="text" class="otp-input" maxlength="1" inputmode="numeric" pattern="[0-9]">
+                <input type="text" class="otp-input" maxlength="1" inputmode="numeric" pattern="[0-9]">
+                <input type="text" class="otp-input" maxlength="1" inputmode="numeric" pattern="[0-9]">
+                <input type="text" class="otp-input" maxlength="1" inputmode="numeric" pattern="[0-9]">
+            </div>
+
+            <button type="submit" class="verify-btn" id="verifyBtn" disabled>
+                Verify OTP
+            </button>
+        </form>
+
+        <div class="resend-section">
+            <div class="resend-text">Didn't receive the code?</div>
+            <button class="resend-btn" id="resendBtn">Resend OTP</button>
+            <div class="timer" id="timer" style="display: none;"></div>
+        </div>
+
+        <div id="message" class="message" style="display: none;"></div>
+    </div>
+
+    <script>
+        class OTPVerification {
+            constructor() {
+                this.otpInputs = document.querySelectorAll('.otp-input');
+                this.verifyBtn = document.getElementById('verifyBtn');
+                this.resendBtn = document.getElementById('resendBtn');
+                this.timer = document.getElementById('timer');
+                this.message = document.getElementById('message');
+                this.form = document.getElementById('otpForm');
+                this.userEmail = document.getElementById('userEmail');
+                this.email = null;
+
+                this.init();
+            }
+
+            init() {
+                // Get email from localStorage
+                this.email = localStorage.getItem('pbl_email');
+
+                if (!this.email) {
+                    this.showMessage('❌ Email not found. Please restart the registration process.', 'error');
+                    this.userEmail.textContent = 'Email not found';
+                    return;
+                }
+
+                // Display user email
+                this.userEmail.textContent = this.email;
+
+                // Add event listeners to OTP inputs
+                this.otpInputs.forEach((input, index) => {
+                    input.addEventListener('input', (e) => this.handleInput(e, index));
+                    input.addEventListener('keydown', (e) => this.handleKeyDown(e, index));
+                    input.addEventListener('paste', (e) => this.handlePaste(e));
+                });
+
+                // Form submission
+                this.form.addEventListener('submit', (e) => this.handleSubmit(e));
+
+                // Resend OTP
+                this.resendBtn.addEventListener('click', () => this.resendOTP());
+
+                // Auto-focus first input
+                this.otpInputs[0].focus();
+            }
+
+            handleInput(e, index) {
+                const input = e.target;
+                const value = input.value;
+
+                // Only allow numbers
+                if (!/^\d*$/.test(value)) {
+                    input.value = '';
+                    return;
+                }
+
+                if (value !== '') {
+                    input.classList.add('filled');
+
+                    // Move to next input if available
+                    if (index < this.otpInputs.length - 1) {
+                        this.otpInputs[index + 1].focus();
+                    }
+                } else {
+                    input.classList.remove('filled');
+                }
+
+                this.updateVerifyButton();
+            }
+
+            handleKeyDown(e, index) {
+                if (e.key === 'Backspace' && !e.target.value && index > 0) {
+                    // Move to previous input on backspace
+                    this.otpInputs[index - 1].focus();
+                }
+            }
+
+            handlePaste(e) {
+                e.preventDefault();
+                const pasteData = e.clipboardData.getData('text');
+                const numbers = pasteData.replace(/\D/g, '').slice(0, 4);
+
+                numbers.split('').forEach((num, index) => {
+                    if (this.otpInputs[index]) {
+                        this.otpInputs[index].value = num;
+                        this.otpInputs[index].classList.add('filled');
+                    }
+                });
+
+                // Focus last filled input
+                const lastIndex = Math.min(numbers.length, this.otpInputs.length - 1);
+                this.otpInputs[lastIndex].focus();
+
+                this.updateVerifyButton();
+            }
+
+            updateVerifyButton() {
+                const otp = this.getOTP();
+                this.verifyBtn.disabled = otp.length !== 4;
+            }
+
+            getOTP() {
+                return Array.from(this.otpInputs)
+                    .map(input => input.value)
+                    .join('');
+            }
+
+            async handleSubmit(e) {
+                e.preventDefault();
+
+                if (!this.email) {
+                    this.showMessage('❌ Email not found. Please restart registration.', 'error');
+                    return;
+                }
+
+                const otp = this.getOTP();
+
+                if (otp.length !== 4) {
+                    this.showMessage('Please enter a valid 4-digit OTP', 'error');
+                    return;
+                }
+
+                await this.verifyOTP(otp);
+            }
+
+            async verifyOTP(otp) {
+                try {
+                    this.setLoading(true);
+                    this.clearMessage();
+
+                    // Make GET request to verify OTP with email
+                    const response = await fetch(`/verotp?otp=${otp}&email=${encodeURIComponent(this.email)}`, {
+                        method: 'GET',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        }
+                    });
+
+                    const data = await response.json();
+
+                    if (response.ok && data.status == "success") {
+                        this.showMessage('✅ Verification successful! Redirecting...', 'success');
+                        this.markAllInputsAsValid();
+
+                        // Clear email from localStorage after successful verification
+                        localStorage.removeItem('pbl_email');
+
+                        // Redirect or perform next action after successful verification
+
+                        '{"id":19,"name":"Rohit Sawant","email":"rohitrameshwarsawant@gmail.com","phone":"09503942768","role":"buyer"}'
+
+                        '{"User_ID":19,"Name":"Rohit Sawant","Email":"rohitrameshwarsawant@gmail.com","Phone":"09503942768","Password":"123123","Role":"buyer","otp":6982,"verified":0}'
+
+                        window.localStorage.setItem("webuser", JSON.stringify({
+                            "id": data.webuser.User_ID, 
+                            "name": data.webuser.Name, 
+                            "email": data.webuser.Email, 
+                            "phone": data.webuser.Phone, 
+                            "role": data.webuser.Role
+                        }));
+                        setTimeout(() => {
+                            window.location.href = data.redirectUrl || '/user4.html';
+                        }, 2000);
+                    } else {
+                        this.showMessage(data.message || '❌ Invalid OTP. Please try again.', 'error');
+                        this.markAllInputsAsInvalid();
+                        this.clearOTP();
+                    }
+
+                } catch (error) {
+                    console.error('Error verifying OTP:', error);
+                    this.showMessage('❌ Network error. Please try again.', 'error');
+                    this.markAllInputsAsInvalid();
+                } finally {
+                    this.setLoading(false);
+                }
+            }
+
+            async resendOTP() {
+                try {
+                    if (!this.email) {
+                        this.showMessage('❌ Email not found. Please restart registration.', 'error');
+                        return;
+                    }
+
+                    this.setResendLoading(true);
+                    this.clearMessage();
+
+                    // Make request to resend OTP with email
+                    const response = await fetch(`/resend-otp?email=${encodeURIComponent(this.email)}`, {
+                        method: 'GET'
+                    });
+
+                    const data = await response.json();
+
+                    if (response.ok && data.success) {
+                        this.showMessage('✅ New OTP sent to your email!', 'success');
+                        this.clearOTP();
+                        this.startResendTimer();
+                    } else {
+                        this.showMessage(data.message || '❌ Failed to resend OTP. Please try again.', 'error');
+                    }
+
+                } catch (error) {
+                    console.error('Error resending OTP:', error);
+                    this.showMessage('❌ Network error. Please try again.', 'error');
+                } finally {
+                    this.setResendLoading(false);
+                }
+            }
+
+            startResendTimer() {
+                let timeLeft = 60;
+                this.resendBtn.disabled = true;
+                this.timer.style.display = 'block';
+
+                const timerInterval = setInterval(() => {
+                    this.timer.textContent = `Resend available in ${timeLeft}s`;
+                    timeLeft--;
+
+                    if (timeLeft < 0) {
+                        clearInterval(timerInterval);
+                        this.resendBtn.disabled = false;
+                        this.timer.style.display = 'none';
+                    }
+                }, 1000);
+            }
+
+            setLoading(loading) {
+                if (loading) {
+                    this.verifyBtn.innerHTML = '<span class="loading"></span> Verifying...';
+                    this.verifyBtn.disabled = true;
+                } else {
+                    this.verifyBtn.innerHTML = 'Verify OTP';
+                    this.verifyBtn.disabled = this.getOTP().length !== 4;
+                }
+            }
+
+            setResendLoading(loading) {
+                this.resendBtn.disabled = loading;
+                this.resendBtn.innerHTML = loading ? 'Sending...' : 'Resend OTP';
+            }
+
+            showMessage(text, type) {
+                this.message.textContent = text;
+                this.message.className = `message ${type}`;
+                this.message.style.display = 'block';
+            }
+
+            clearMessage() {
+                this.message.style.display = 'none';
+            }
+
+            clearOTP() {
+                this.otpInputs.forEach(input => {
+                    input.value = '';
+                    input.classList.remove('filled', 'error');
+                });
+                this.otpInputs[0].focus();
+                this.updateVerifyButton();
+            }
+
+            markAllInputsAsValid() {
+                this.otpInputs.forEach(input => {
+                    input.classList.remove('error');
+                    input.classList.add('filled');
+                });
+            }
+
+            markAllInputsAsInvalid() {
+                this.otpInputs.forEach(input => {
+                    input.classList.add('error');
+                });
+            }
+        }
+
+        // Initialize OTP verification when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            new OTPVerification();
+        });
+    </script>
+</body>
+
+</html>

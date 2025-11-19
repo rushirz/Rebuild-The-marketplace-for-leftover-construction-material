@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Buyer Dashboard - REBUILD Marketplace</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      margin: 0;
+      background-color: #f5f7fa;
+      color: #333;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 250px;
+      background-color: #1f2a44;
+      color: #fff;
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 100%;
+      padding-top: 50px;
+      padding-left: 20px;
+      box-shadow: 3px 0 10px rgba(0,0,0,0.15);
+    }
+
+    .sidebar h2 {
+      color: #f1c40f;
+      font-size: 1.8em;
+      margin-bottom: 30px;
+    }
+
+    .sidebar a {
+      display: block;
+      color: #bdc3c7;
+      text-decoration: none;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 5px;
+      transition: background-color 0.3s;
+    }
+
+    .sidebar a:hover {
+      background-color: #34495e;
+      color: #fff;
+    }
+
+    .cart-badge {
+      background-color: #f1c40f;
+      color: #1f2a44;
+      font-weight: bold;
+      padding: 3px 8px;
+      border-radius: 10px;
+      margin-left: 8px;
+    }
+
+    /* Main Content */
+    .main-content {
+      margin-left: 260px;
+      padding: 30px;
+      min-height: 100vh;
+    }
+
+    h1 {
+      text-align: center;
+      color: #2c3e50;
+      font-size: 2.2em;
+      margin-bottom: 40px;
+    }
+
+    /* Filters */
+    .filters {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+    }
+
+    .filters input, .filters select {
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      outline: none;
+      font-size: 1em;
+    }
+
+    .filters button {
+      background-color: #3498db;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 15px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .filters button:hover {
+      background-color: #2980b9;
+    }
+
+    /* Card Grid */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 25px;
+    }
+
+    .card {
+      background-color: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+      overflow: hidden;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    }
+
+    .card img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+    }
+
+    .card-content {
+      padding: 15px 20px;
+    }
+
+    .card h3 {
+      margin: 0;
+      font-size: 1.3em;
+      color: #2c3e50;
+    }
+
+    .card p {
+      font-size: 0.95em;
+      margin: 8px 0;
+      color: #555;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 15px;
+      flex-wrap: wrap;
+    }
+
+    .actions button {
+      flex: 1;
+      margin: 5px;
+      padding: 8px;
+      border: none;
+      border-radius: 6px;
+      color: white;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background-color 0.3s;
+    }
+
+    .btn-buy { background-color: #27ae60; }
+    .btn-buy:hover { background-color: #219150; }
+
+    .btn-contact { background-color: #f39c12; }
+    .btn-contact:hover { background-color: #d68910; }
+
+    .btn-cart { background-color: #3498db; }
+    .btn-cart:hover { background-color: #2c80c9; }
+
+    .no-data {
+      text-align: center;
+      color: #777;
+      font-size: 1.3em;
+      margin-top: 40px;
+    }
+
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.6);
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      overflow-y: auto;
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: 12px;
+      padding: 25px;
+      width: 90%;
+      max-width: 600px;
+      text-align: center;
+      position: relative;
+      animation: popIn 0.3s ease;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.8); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 10px;
+      right: 15px;
+      font-size: 22px;
+      cursor: pointer;
+      color: #555;
+    }
+
+    .close-btn:hover { color: red; }
+
+    .cart-item {
+      background: #f9f9f9;
+      border-radius: 10px;
+      margin: 10px 0;
+      padding: 10px;
+      text-align: left;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }
+
+    .profile-info {
+      text-align: left;
+      line-height: 1.8;
+      margin-top: 15px;
+    }
+
+    .btn-remove {
+      background: #e74c3c;
+      border: none;
+      padding: 6px 10px;
+      color: #fff;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-remove:hover { background: #c0392b; }
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <h2>REBUILD</h2>
+    <a href="#"><i class="fa-solid fa-store"></i> Marketplace</a>
+    <a href="#" onclick="openCartModal()"><i class="fa-solid fa-cart-shopping"></i> My Cart <span id="cartCount" class="cart-badge">0</span></a>
+    <a href="#" onclick="openProfileModal()"><i class="fa-solid fa-user"></i> Profile</a>
+    <a href="#" onclick="logoutUser()"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <h1>🏗️ Available Construction Materials</h1>
+
+    <!-- Filters -->
+    <div class="filters">
+      <input type="text" id="search" placeholder="Search by seller name or location...">
+      <select id="filter-category">
+        <option value="">All Categories</option>
+        <option>Concrete</option>
+        <option>Wood</option>
+        <option>Metal</option>
+        <option>Bricks</option>
+      </select>
+      <button onclick="applyFilters()">Filter</button>
+    </div>
+
+    <div id="card-container" class="card-grid"></div>
+    <p id="no-data" class="no-data" style="display:none;">No materials found.</p>
+  </div>
+
+  <!-- Cart Modal -->
+  <div id="cartModal" class="modal">
+    <div class="modal-content">
+      <span class="close-btn" onclick="closeModal('cartModal')">&times;</span>
+      <h2>🛒 My Cart</h2>
+      <div id="cartItems"></div>
+    </div>
+  </div>
+
+  <!-- Profile Modal -->
+  <div id="profileModal" class="modal">
+    <div class="modal-content">
+      <span class="close-btn" onclick="closeModal('profileModal')">&times;</span>
+      <h2>👤 Your Profile</h2>
+      <div class="profile-info" id="profileInfo"></div>
+    </div>
+  </div>
+
+  <script>
+    let allSubmissions = [];
+
+    async function fetchSubmissions() {
+      try {
+        const res = await fetch('http://localhost:3000/getsubmissions');
+        const data = await res.json();
+        allSubmissions = data;
+        renderCards(data);
+        await updateCartCount();
+      } catch (error) {
+        console.error('Error fetching data:', error);
+        document.getElementById('no-data').style.display = 'block';
+      }
+    }
+
+    async function addToCart(item) {
+      const user = JSON.parse(localStorage.getItem('webuser'));
+      if (!user) return alert('⚠️ Please log in first.');
+
+      const res = await fetch('http://localhost:3000/cart/add', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userId: user.id,
+          submissionId: item.submissionId,
+          wasteCategory: item.wasteCategory,
+          quantity: item.quantity
+        })
+      });
+
+      const data = await res.json();
+      if (data.success) {
+        // alert(`✅ ${item.wasteCategory} added to cart.`);
+        updateCartCount();
+      }
+    }
+
+    async function fetchCartItems() {
+      const user = JSON.parse(localStorage.getItem('webuser'));
+      const res = await fetch(`http://localhost:3000/cart/${user.id}`);
+      const data = await res.json();
+      return data.cart || [];
+    }
+
+    async function openCartModal() {
+      const cartItems = await fetchCartItems();
+      const container = document.getElementById('cartItems');
+
+      if (cartItems.length === 0) {
+        container.innerHTML = '<p>Your cart is empty.</p>';
+      } else {
+        container.innerHTML = cartItems.map(c => `
+          <div class="cart-item">
+            <p><strong>${c.WasteCategory}</strong> — ${c.Quantity} kg</p>
+            <p>📍 ${c.location} | 👷 ${c.username}</p>
+            <button class="btn-remove" onclick="removeFromCart(${c.Cart_ID})">Remove</button>
+          </div>
+        `).join('') + `<hr><p><strong>Total Items:</strong> ${cartItems.length}</p>`;
+      }
+
+      document.getElementById('cartModal').style.display = 'flex';
+    }
+
+    async function removeFromCart(id) {
+      if (!confirm('Remove this item?')) return;
+      const res = await fetch(`http://localhost:3000/cart/${id}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (data.success) {
+        // alert('✅ Item removed.');
+        openCartModal();
+        updateCartCount();
+      }
+    }
+
+    async function updateCartCount() {
+      const user = JSON.parse(localStorage.getItem('webuser'));
+      const res = await fetch(`http://localhost:3000/cart/${user.id}`);
+      const data = await res.json();
+      document.getElementById('cartCount').innerText = data.cart?.length || 0;
+    }
+
+    function openProfileModal() {
+      const user = JSON.parse(localStorage.getItem('webuser'));
+      if (!user) return alert('⚠️ Not logged in.');
+
+      document.getElementById('profileInfo').innerHTML = `
+        <p><strong>Name:</strong> ${user.name}</p>
+        <p><strong>Email:</strong> ${user.email}</p>
+        <p><strong>Phone:</strong> ${user.phone || 'Not provided'}</p>
+        <p><strong>Role:</strong> ${user.role || 'buyer'}</p>
+      `;
+      document.getElementById('profileModal').style.display = 'flex';
+    }
+
+    function logoutUser() {
+      if (confirm('Are you sure you want to logout?')) {
+        localStorage.removeItem('webuser');
+        window.location.href = '/login.html';
+      }
+    }
+
+    function renderCards(data) {
+      const container = document.getElementById('card-container');
+      const noData = document.getElementById('no-data');
+      container.innerHTML = '';
+
+      if (data.length === 0) {
+        noData.style.display = 'block';
+        return;
+      }
+
+      noData.style.display = 'none';
+      data.forEach(item => {
+        const imgSrc = item.images && item.images[0] 
+          ? `http://localhost:3000/${item.images[0].replace(/\\/g, '/')}`
+          : 'https://via.placeholder.com/300x200?text=No+Image';
+
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <img src="${imgSrc}">
+          <div class="card-content">
+            <h3>${item.wasteCategory}</h3>
+            <p>👷 Seller: ${item.username}</p>
+            <p>📍 Location: ${item.location}</p>
+            <p>⚖️ Quantity: ${item.quantity} kg</p>
+            <p>⚖️ Quality: ${item.quality}</p>
+            <p>⚖️ Expected Price: ${item.expextedPrice}</p>
+            <p>🕒 ${new Date(item.submitted_at).toLocaleString()}</p>
+            <div class="actions">
+              <button class="btn-cart" onclick='addToCart(${JSON.stringify(item)})'>🛒 Add to Cart</button>
+            </div>
+          </div>`;
+        container.appendChild(card);
+      });
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).style.display = 'none';
+    }
+
+    fetchSubmissions();
+  </script>
+  <script src="roleGuard.js"></script>
+
+</body>
+</html>

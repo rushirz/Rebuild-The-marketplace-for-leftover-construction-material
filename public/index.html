@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>REBUILD | Sustainable Construction Marketplace</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      color: #fff;
+      overflow-x: hidden;
+    }
+
+    header {
+      position: fixed;
+      width: 100%;
+      top: 0;
+      left: 0;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(8px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 5%;
+      z-index: 1000;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+    }
+
+    .logo {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #f1c40f;
+      letter-spacing: 1px;
+    }
+
+    nav a {
+      margin-left: 25px;
+      color: #fff;
+      text-decoration: none;
+      font-weight: 600;
+      transition: color 0.3s;
+    }
+
+    nav a:hover {
+      color: #f1c40f;
+    }
+
+    /* ===== HERO ===== */
+    .hero {
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 8%;
+      background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)),
+        url("https://images.unsplash.com/photo-1581092160607-7e0cdfbb6792?auto=format&fit=crop&w=1500&q=80")
+        no-repeat center center/cover;
+    }
+
+    .hero-text {
+      flex: 1;
+      animation: slideIn 1s ease forwards;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(-30px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .hero-text h1 {
+      font-size: 3.2rem;
+      line-height: 1.3;
+      color: #f1c40f;
+      margin-bottom: 1rem;
+    }
+
+    .hero-text p {
+      font-size: 1.1rem;
+      color: #ecf0f1;
+      margin-bottom: 2rem;
+      max-width: 550px;
+    }
+
+    .btn {
+      background: linear-gradient(135deg, #f1c40f, #e67e22);
+      border: none;
+      color: #fff;
+      padding: 0.9rem 2rem;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: transform 0.3s, background 0.3s;
+      margin-right: 10px;
+    }
+
+    .btn:hover {
+      transform: scale(1.05);
+      background: linear-gradient(135deg, #f39c12, #d35400);
+    }
+
+    .hero-image {
+      flex: 1;
+      text-align: center;
+      animation: fadeIn 1.5s ease forwards;
+    }
+
+    .hero-image img {
+      width: 90%;
+      max-width: 450px;
+      border-radius: 20px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== SECTION STYLES ===== */
+    section {
+      padding: 5rem 10%;
+      text-align: center;
+    }
+
+    section h2 {
+      color: #f1c40f;
+      font-size: 2.3rem;
+      margin-bottom: 1rem;
+    }
+
+    section p {
+      color: #ddd;
+      font-size: 1.1rem;
+      max-width: 800px;
+      margin: 0 auto;
+      line-height: 1.8;
+    }
+
+    .services {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 2rem;
+      margin-top: 3rem;
+    }
+
+    .service-card {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 2rem;
+      border-radius: 12px;
+      backdrop-filter: blur(10px);
+      transition: transform 0.3s, background 0.3s;
+    }
+
+    .service-card:hover {
+      transform: translateY(-8px);
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .service-card h3 {
+      color: #f1c40f;
+      margin-bottom: 0.8rem;
+    }
+
+    /* ===== HOW IT WORKS ===== */
+    .steps {
+      display: flex;
+      justify-content: space-around;
+      flex-wrap: wrap;
+      gap: 2rem;
+      margin-top: 3rem;
+    }
+
+    .step {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 2rem;
+      border-radius: 12px;
+      width: 280px;
+      transition: transform 0.3s ease;
+    }
+
+    .step:hover { transform: scale(1.05); }
+
+    .step h3 {
+      color: #f1c40f;
+      margin-bottom: 1rem;
+    }
+
+    /* ===== JOIN SECTION ===== */
+    .join {
+      background: linear-gradient(135deg, #f39c12, #e67e22);
+      color: #fff;
+      border-radius: 20px;
+      padding: 3rem 2rem;
+      margin: 5rem 10%;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .join h2 {
+      font-size: 2rem;
+      margin-bottom: 1rem;
+    }
+
+    /* ===== FOOTER ===== */
+    footer {
+      text-align: center;
+      padding: 2rem;
+      background: rgba(0, 0, 0, 0.4);
+      color: #ccc;
+      font-size: 0.9rem;
+    }
+
+    footer a {
+      color: #f1c40f;
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 900px) {
+      .hero {
+        flex-direction: column;
+        text-align: center;
+      }
+      .hero-text, .hero-image {
+        width: 100%;
+      }
+      .hero-image img {
+        margin-top: 2rem;
+      }
+      .steps { flex-direction: column; align-items: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <header>
+    <div class="logo">🏗️ REBUILD</div>
+    <nav>
+      <a href="#about">About</a>
+      <a href="#services">Services</a>
+      <a href="#how">How It Works</a>
+      <a href="login.html">Login</a>
+      <a href="register.html">Register</a>
+    </nav>
+  </header>
+
+  <!-- ===== HERO ===== -->
+  <section class="hero">
+    <div class="hero-text">
+      <h1>Turning Construction Waste into Opportunity</h1>
+      <p>
+        REBUILD is a platform built by passionate students from <strong>MIT ADT University</strong> to help contractors, builders, and recyclers connect, trade, and repurpose leftover construction materials sustainably.
+      </p>
+      <button class="btn" onclick="window.location.href='login.html'">Login</button>
+      <button class="btn" onclick="window.location.href='register.html'">Register</button>
+    </div>
+
+    <div class="hero-image">
+      <img src="https://dhinwaconstruction.com/wp-content/uploads/2024/06/hsto.jpg.webp" alt="Construction Materials">
+    </div>
+  </section>
+
+  <!-- ===== ABOUT ===== -->
+  <section id="about">
+    <h2>About Us</h2>
+    <p>
+      We are a dedicated team of <strong>MIT ADT University students</strong> driven by a vision to make construction more sustainable. 
+      Our project, <strong>REBUILD</strong>, was created to bridge the gap between leftover materials and those who need them — reducing waste, costs, and environmental harm.
+    </p>
+  </section>
+
+  <!-- ===== SERVICES ===== -->
+  <section id="services">
+    <h2>Our Services</h2>
+    <div class="services">
+      <div class="service-card">
+        <h3>🧱 Sell Leftover Materials</h3>
+        <p>List your excess construction materials like concrete, wood, or steel easily on our platform.</p>
+      </div>
+      <div class="service-card">
+        <h3>🏗️ Buy Reusable Waste</h3>
+        <p>Find affordable, eco-friendly materials for your next project — straight from verified sellers.</p>
+      </div>
+      <div class="service-card">
+        <h3>♻️ Promote Sustainability</h3>
+        <p>Reduce landfill waste by contributing to the circular economy of construction.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== HOW IT WORKS ===== -->
+  <section id="how">
+    <h2>How It Works</h2>
+    <div class="steps">
+      <div class="step">
+        <h3>1️⃣ Register</h3>
+        <p>Create an account as a buyer or seller.</p>
+      </div>
+      <div class="step">
+        <h3>2️⃣ List or Browse</h3>
+        <p>Sellers list leftover materials, buyers explore nearby listings.</p>
+      </div>
+      <div class="step">
+        <h3>3️⃣ Connect & Trade</h3>
+        <p>Negotiate, chat, and complete your sustainable deal — easily and securely.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== JOIN SECTION ===== -->
+  <section class="join">
+    <h2>Join the REBUILD Revolution</h2>
+    <p>
+      Together, we can turn waste into worth. Join thousands of contractors and builders choosing sustainability.
+    </p>
+    <button class="btn" onclick="window.location.href='register.html'">Get Started</button>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer>
+    © 2025 REBUILD | Built with ❤️ by MIT ADT University Students  
+    <br />
+    <a href="login.html">Login</a> | <a href="register.html">Register</a>
+  </footer>
+
+</body>
+</html>

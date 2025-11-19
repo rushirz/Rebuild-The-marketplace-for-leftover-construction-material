@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register - REBUILD Marketplace</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #1f2a44, #2c3e50);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .register-box {
+      background: white;
+      padding: 30px 40px;
+      border-radius: 12px;
+      box-shadow: 0 5px 25px rgba(0, 0, 0, 0.2);
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+    }
+
+    h2 {
+      margin-bottom: 25px;
+      color: #1f2a44;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      margin: 10px 0;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 1em;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 15px;
+      background-color: #f1c40f;
+      color: #1f2a44;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 1.1em;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background-color: #d4ac0d;
+    }
+
+    p {
+      margin-top: 15px;
+      color: #555;
+    }
+
+    a {
+      color: #1f2a44;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="register-box">
+    <h2>🧱 REBUILD - Register</h2>
+
+    <form id="registerForm">
+      <input type="text" id="name" placeholder="Full Name" required>
+      <input type="email" id="email" placeholder="Email Address" required>
+      <input type="tel" id="phone" placeholder="Phone Number">
+      <input type="password" id="password" placeholder="Password" required>
+
+      <select id="role">
+        <option value="buyer">Buyer</option>
+        <option value="seller">Seller</option>
+      </select>
+
+      <button type="submit">Register</button>
+    </form>
+
+    <p>Already have an account? <a href="login.html">Login</a></p>
+  </div>
+
+  <script>
+    const form = document.getElementById('registerForm');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const password = document.getElementById('password').value.trim();
+      const role = document.getElementById('role').value;
+
+      if (!name || !email || !password) {
+        alert('⚠️ Please fill all required fields.');
+        return;
+      }
+
+      try {
+        const res = await fetch('http://localhost:3000/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, phone, password, role })
+        });
+
+        const data = await res.json();
+
+        if (data.success) {
+          alert('✅ Registration successful! Please login.');
+          localStorage.setItem("pbl_email", email)
+          // localStorage.setItem("webuser",JSON.stringify(
+          //   {name: name, email: email, phone: phone, role: 'buyer'}
+          // ))
+          window.location.href = 'otp.html';
+        } else {
+          alert('❌ ' + data.message);
+        }
+      } catch (error) {
+        console.error('Error:', error);
+        alert('⚠️ Server error. Try again later.');
+      }
+    });
+  </script>
+  <script>
+  const registerButton = document.querySelector('button[type="submit"]');
+  const originalBtnText = registerButton.innerHTML;
+
+  form.addEventListener('submit', () => {
+    registerButton.disabled = true;
+    registerButton.innerHTML = '<div class="loader" style="display:inline-block;width:18px;height:18px;border:3px solid #fff;border-top:3px solid #1f2a44;border-radius:50%;animation:spin 1s linear infinite;"></div> Registering...';
+  });
+
+  // When the fetch finishes (success or fail), restore button
+  async function restoreButton() {
+    registerButton.disabled = false;
+    registerButton.innerHTML = originalBtnText;
+  }
+
+  // Monkey-patch fetch call to restore after response
+  const originalFetch = window.fetch;
+  window.fetch = async (...args) => {
+    try {
+      const res = await originalFetch(...args);
+      restoreButton();
+      return res;
+    } catch (err) {
+      restoreButton();
+      throw err;
+    }
+  };
+
+  // Loader CSS animation
+  const style = document.createElement('style');
+  style.innerHTML = `
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  `;
+  document.head.appendChild(style);
+</script>
+
+
+</body>
+
+</html>

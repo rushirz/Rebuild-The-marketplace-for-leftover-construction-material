@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Buyer Dashboard - REBUILD Marketplace</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      margin: 0;
+      background-color: #f5f7fa;
+      color: #333;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 250px;
+      background-color: #1f2a44;
+      color: #fff;
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 100%;
+      padding-top: 50px;
+      padding-left: 20px;
+      box-shadow: 3px 0 10px rgba(0,0,0,0.15);
+    }
+
+    .sidebar h2 {
+      color: #f1c40f;
+      font-size: 1.8em;
+      margin-bottom: 30px;
+    }
+
+    .sidebar a {
+      display: block;
+      color: #bdc3c7;
+      text-decoration: none;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 5px;
+      transition: background-color 0.3s;
+    }
+
+    .sidebar a:hover {
+      background-color: #34495e;
+      color: #fff;
+    }
+
+    .cart-badge {
+      background-color: #f1c40f;
+      color: #1f2a44;
+      font-weight: bold;
+      padding: 3px 8px;
+      border-radius: 10px;
+      margin-left: 8px;
+    }
+
+    /* Main Content */
+    .main-content {
+      margin-left: 260px;
+      padding: 30px;
+      min-height: 100vh;
+    }
+
+    h1 {
+      text-align: center;
+      color: #2c3e50;
+      font-size: 2.2em;
+      margin-bottom: 40px;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 30px;
+      border-bottom: 2px solid #e0e0e0;
+    }
+
+    .tab-btn {
+      padding: 12px 25px;
+      background: none;
+      border: none;
+      font-size: 1.1em;
+      font-weight: 600;
+      color: #7f8c8d;
+      cursor: pointer;
+      transition: all 0.3s;
+      border-bottom: 3px solid transparent;
+    }
+
+    .tab-btn.active {
+      color: #3498db;
+      border-bottom: 3px solid #3498db;
+    }
+
+    .tab-btn:hover {
+      color: #3498db;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    /* Filters */
+    .filters {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+    }
+
+    .filters input, .filters select {
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      outline: none;
+      font-size: 1em;
+    }
+
+    .filters button {
+      background-color: #3498db;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 15px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .filters button:hover {
+      background-color: #2980b9;
+    }
+
+    /* Card Grid */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 25px;
+    }
+
+    .card {
+      background-color: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+      overflow: hidden;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    }
+
+    .card img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+    }
+
+    .card-content {
+      padding: 15px 20px;
+    }
+
+    .card h3 {
+      margin: 0;
+      font-size: 1.3em;
+      color: #2c3e50;
+    }
+
+    .card p {
+      font-size: 0.95em;
+      margin: 8px 0;
+      color: #555;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 15px;
+      flex-wrap: wrap;
+    }
+
+    .actions button {
+      flex: 1;
+      margin: 5px;
+      padding: 8px;
+      border: none;
+      border-radius: 6px;
+      color: white;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background-color 0.3s;
+    }
+
+    .btn-buy { background-color: #27ae60; }
+    .btn-buy:hover { background-color: #219150; }
+
+    .btn-contact { background-color: #f39c12; }
+    .btn-contact:hover { background-color: #d68910; }
+
+    .btn-cart { background-color: #3498db; }
+    .btn-cart:hover { background-color: #2c80c9; }
+
+    .btn-complaint { 
+      background-color: #e74c3c; 
+      margin-top: 10px;
+    }
+    .btn-complaint:hover { background-color: #c0392b; }
+
+    .no-data {
+      text-align: center;
+      color: #777;
+      font-size: 1.3em;
+      margin-top: 40px;
+    }
+
+    /* Complaint Badge */
+    .complaint-badge {
+      background-color: #e74c3c;
+      color: white;
+      font-size: 0.8em;
+      padding: 2px 8px;
+      border-radius: 10px;
+      margin-left: 5px;
+    }
+
+    /* Sell Form */
+    .sell-form {
+      max-width: 600px;
+      margin: 0 auto;
+      background: #fff;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #2c3e50;
+    }
+
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 1em;
+      box-sizing: border-box;
+    }
+
+    .form-group textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    .submit-btn {
+      background-color: #27ae60;
+      color: white;
+      border: none;
+      padding: 12px 25px;
+      border-radius: 8px;
+      font-size: 1.1em;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      transition: background-color 0.3s;
+    }
+
+    .submit-btn:hover {
+      background-color: #219150;
+    }
+
+    /* Image Upload Styles */
+    .image-upload-container {
+      margin: 20px 0;
+    }
+
+    .file-input-wrapper {
+      position: relative;
+      overflow: hidden;
+      display: inline-block;
+      width: 100%;
+    }
+
+    .file-input-wrapper input[type=file] {
+      position: absolute;
+      left: 0;
+      top: 0;
+      opacity: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    .file-input-button {
+      background: #3498db;
+      color: white;
+      padding: 12px 20px;
+      border-radius: 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: background-color 0.3s;
+      border: 2px dashed #3498db;
+    }
+
+    .file-input-button:hover {
+      background: #2980b9;
+    }
+
+    .image-preview-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .image-preview-container img {
+      width: 100%;
+      height: 100px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 2px solid #e0e0e0;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      background: #f0f0f0;
+      border-radius: 3px;
+      margin-top: 10px;
+      overflow: hidden;
+      display: none;
+    }
+
+    .progress-bar-inner {
+      height: 100%;
+      background: linear-gradient(90deg, #27ae60, #2ecc71);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .thank-you-message {
+      display: none;
+      text-align: center;
+      padding: 40px;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+      margin-top: 20px;
+    }
+
+    .thank-you-message h2 {
+      color: #27ae60;
+      margin-bottom: 15px;
+    }
+
+    /* Cart Page */
+    .cart-page {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .cart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+    }
+
+    .cart-summary {
+      background: #fff;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+      margin-bottom: 25px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 15px;
+      font-size: 1.1em;
+    }
+
+    .summary-total {
+      font-weight: bold;
+      font-size: 1.3em;
+      color: #2c3e50;
+      border-top: 2px solid #eee;
+      padding-top: 15px;
+    }
+
+    .cart-item {
+      background: #fff;
+      border-radius: 12px;
+      margin: 15px 0;
+      padding: 20px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .cart-item-info {
+      flex: 1;
+    }
+
+    .cart-item-info h3 {
+      margin: 0 0 10px 0;
+      color: #2c3e50;
+    }
+
+    .cart-item-info p {
+      margin: 5px 0;
+      color: #555;
+    }
+
+    .cart-item-price {
+      font-weight: bold;
+      color: #27ae60;
+      font-size: 1.2em;
+    }
+
+    .btn-remove {
+      background: #e74c3c;
+      border: none;
+      padding: 10px 15px;
+      color: #fff;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: 0.2s;
+      font-weight: 600;
+    }
+    .btn-remove:hover { background: #c0392b; }
+
+    .btn-checkout {
+      background: #27ae60;
+      border: none;
+      padding: 15px 30px;
+      color: #fff;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1.1em;
+      font-weight: 600;
+      transition: 0.2s;
+      width: 100%;
+      margin-top: 20px;
+    }
+    .btn-checkout:hover { background: #219150; }
+
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.6);
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      overflow-y: auto;
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: 12px;
+      padding: 25px;
+      width: 90%;
+      max-width: 500px;
+      text-align: center;
+      position: relative;
+      animation: popIn 0.3s ease;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.8); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 10px;
+      right: 15px;
+      font-size: 22px;
+      cursor: pointer;
+      color: #555;
+    }
+
+    .close-btn:hover { color: red; }
+
+    .profile-info {
+      text-align: left;
+      line-height: 1.8;
+      margin-top: 15px;
+    }
+
+    /* Complaint Form */
+    .complaint-form {
+      text-align: left;
+    }
+
+    .complaint-form textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 1em;
+      margin-bottom: 15px;
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    .complaint-list {
+      max-height: 300px;
+      overflow-y: auto;
+      margin-top: 20px;
+      text-align: left;
+    }
+
+    .complaint-item {
+      background: #f8f9fa;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 10px;
+      border-left: 4px solid #e74c3c;
+    }
+
+    .complaint-meta {
+      font-size: 0.85em;
+      color: #777;
+      margin-top: 5px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <h2>REBUILD</h2>
+    <a href="#" class="tab-link" data-tab="marketplace"><i class="fa-solid fa-store"></i> Marketplace</a>
+    <a href="#" class="tab-link" data-tab="sell"><i class="fa-solid fa-tag"></i> Sell</a>
+    <a href="#" class="tab-link" data-tab="cart"><i class="fa-solid fa-cart-shopping"></i> My Cart <span id="cartCount" class="cart-badge">0</span></a>
+    <a href="#" onclick="openProfileModal()"><i class="fa-solid fa-user"></i> Profile</a>
+    <a href="#" onclick="logoutUser()"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <!-- Marketplace Tab -->
+    <div id="marketplace" class="tab-content active">
+      <h1>🏗️ Available Construction Materials</h1>
+
+      <!-- Filters -->
+      <div class="filters">
+        <input type="text" id="search" placeholder="Search by seller name or location...">
+        <select id="filter-category">
+          <option value="">All Categories</option>
+          <option>Concrete</option>
+          <option>Wood</option>
+          <option>Metal</option>
+          <option>Bricks</option>
+        </select>
+        <button onclick="applyFilters()">Filter</button>
+      </div>
+
+      <div id="card-container" class="card-grid"></div>
+      <p id="no-data" class="no-data" style="display:none;">No materials found.</p>
+    </div>
+
+    <!-- Sell Tab -->
+    <div id="sell" class="tab-content">
+      <h1>🏗️ Sell Construction Materials</h1>
+      <div class="sell-form" id="sellFormContainer">
+        <h2 style="text-align: center; margin-bottom: 25px;">List Your Construction Materials</h2>
+        <form id="sellForm">
+          <div class="form-group">
+            <label for="category">Material Category</label>
+            <select id="category" required>
+              <option value="">Select Category</option>
+              <option>Concrete</option>
+              <option>Wood</option>
+              <option>Metal</option>
+              <option>Bricks</option>
+              <option>Plumbing</option>
+              <option>Electrical</option>
+              <option>Other</option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label for="quantity">Quantity (kg)</label>
+            <input type="number" id="quantity" min="1" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="quality">Quality</label>
+            <select id="quality" required>
+              <option value="">Select Quality</option>
+              <option>Excellent</option>
+              <option>Good</option>
+              <option>Fair</option>
+              <option>Poor</option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label for="price">Expected Price (per kg)</label>
+            <input type="number" id="price" min="0" step="0.01" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="location">Location</label>
+            <input type="text" id="location" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="description">Description</label>
+            <textarea id="description" placeholder="Describe your materials..."></textarea>
+          </div>
+          
+          <!-- Image Upload Section -->
+          <div class="form-group">
+            <label for="imageUpload">Upload Images</label>
+            <div class="image-upload-container">
+              <div class="file-input-wrapper">
+                <div class="file-input-button">
+                  <i class="fas fa-cloud-upload-alt"></i> Choose Images
+                </div>
+                <input type="file" id="imageUpload" multiple accept="image/*">
+              </div>
+              
+              <div class="progress-bar" id="progressBar">
+                <div class="progress-bar-inner"></div>
+              </div>
+              
+              <div class="image-preview-container" id="previewContainer"></div>
+            </div>
+          </div>
+          
+          <button type="submit" class="submit-btn">List Material for Sale</button>
+        </form>
+      </div>
+
+      <!-- Thank You Message (Hidden by default) -->
+      <div class="thank-you-message" id="thankYouMessage">
+        <h2>✅ Thank You!</h2>
+        <p>Your construction materials have been listed successfully.</p>
+        <p>Buyers can now view and purchase your materials in the marketplace.</p>
+        <button class="submit-btn" onclick="switchTab('marketplace')">View Marketplace</button>
+      </div>
+    </div>
+
+    <!-- Cart Tab -->
+    <div id="cart" class="tab-content">
+      <div class="cart-page">
+        <div class="cart-header">
+          <h1>🛒 My Cart</h1>
+        </div>
+
+        <div class="cart-summary">
+          <div class="summary-row">
+            <span>Total Items:</span>
+            <span id="totalItems">0</span>
+          </div>
+          <div class="summary-row">
+            <span>Total Weight:</span>
+            <span id="totalWeight">0 kg</span>
+          </div>
+          <div class="summary-row">
+            <span>Total Price:</span>
+            <span id="totalPrice">$0.00</span>
+          </div>
+          <div class="summary-row summary-total">
+            <span>Grand Total:</span>
+            <span id="grandTotal">$0.00</span>
+          </div>
+        </div>
+
+        <div id="cartItems"></div>
+        
+        <button class="btn-checkout" onclick="checkout()">Proceed to Checkout</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile Modal -->
+  <div id="profileModal" class="modal">
+    <div class="modal-content">
+      <span class="close-btn" onclick="closeModal('profileModal')">&times;</span>
+      <h2>👤 Your Profile</h2>
+      <div class="profile-info" id="profileInfo"></div>
+    </div>
+  </div>
+
+  <!-- Complaint Modal -->
+  <div id="complaintModal" class="modal">
+    <div class="modal-content">
+      <span class="close-btn" onclick="closeModal('complaintModal')">&times;</span>
+      <h2>📝 File a Complaint</h2>
+      <div class="complaint-form">
+        <p id="complaintSellerInfo" style="text-align: left; margin-bottom: 15px; font-weight: 600;"></p>
+        <textarea id="complaintText" placeholder="Describe your complaint about this material or seller..."></textarea>
+        <button class="submit-btn" onclick="submitComplaint()">Submit Complaint</button>
+      </div>
+      <div class="complaint-list" id="complaintList"></div>
+    </div>
+  </div>
+
+  <script>
+    let allSubmissions = [];
+    let currentComplaintItem = null;
+
+    // Initialize the page
+    document.addEventListener('DOMContentLoaded', function() {
+      // Set up tab switching
+      setupTabSwitching();
+      // Load initial data
+      fetchSubmissions();
+      // Initialize image upload functionality
+      initializeImageUpload();
+    });
+
+    // Image Upload Functionality
+    function initializeImageUpload() {
+      const imageUpload = document.getElementById("imageUpload");
+      const previewContainer = document.getElementById("previewContainer");
+      const progressBar = document.getElementById("progressBar");
+      const progressBarInner = progressBar.querySelector('.progress-bar-inner');
+
+      imageUpload.addEventListener("change", function (event) {
+        const files = event.target.files;
+        
+        // Clear previous previews
+        previewContainer.innerHTML = "";
+        
+        // Show progress bar
+        progressBar.style.display = "block";
+        progressBarInner.style.width = "0%";
+
+        if (files.length > 0) {
+          let loadedCount = 0;
+          
+          for (const file of files) {
+            const reader = new FileReader();
+            
+            reader.onload = function (e) {
+              const imgElement = document.createElement("img");
+              imgElement.src = e.target.result;
+              imgElement.alt = "Preview image";
+              previewContainer.appendChild(imgElement);
+              
+              // Update progress
+              loadedCount++;
+              const progress = (loadedCount / files.length) * 100;
+              progressBarInner.style.width = progress + "%";
+              
+              // Hide progress bar when all images are loaded
+              if (loadedCount === files.length) {
+                setTimeout(() => {
+                  progressBar.style.display = "none";
+                }, 500);
+              }
+            };
+            
+            reader.readAsDataURL(file);
+          }
+        } else {
+          progressBar.style.display = "none";
+        }
+      });
+    }
+
+    // Tab switching functionality
+    function setupTabSwitching() {
+      // Tab buttons
+      document.querySelectorAll('.tab-btn').forEach(button => {
+        button.addEventListener('click', () => {
+          switchTab(button.dataset.tab);
+        });
+      });
+
+      // Sidebar tab links
+      document.querySelectorAll('.tab-link').forEach(link => {
+        link.addEventListener('click', (e) => {
+          e.preventDefault();
+          switchTab(link.dataset.tab);
+        });
+      });
+    }
+
+    // Function to switch tabs
+    function switchTab(tabName) {
+      // Remove active class from all buttons and content
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+      
+      // Add active class to corresponding button and content
+      const tabButton = document.querySelector(`.tab-btn[data-tab="${tabName}"]`);
+      if (tabButton) {
+        tabButton.classList.add('active');
+      }
+      document.getElementById(tabName).classList.add('active');
+      
+      // If cart tab is opened, refresh cart data
+      if (tabName === 'cart') {
+        openCartPage();
+      }
+    }
+
+    async function fetchSubmissions() {
+      try {
+        const res = await fetch('http://localhost:3000/getsubmissions');
+        const data = await res.json();
+        allSubmissions = data;
+        renderCards(data);
+        await updateCartCount();
+      } catch (error) {
+        console.error('Error fetching data:', error);
+        document.getElementById('no-data').style.display = 'block';
+      }
+    }
+
+    // Sell form submission with image upload
+    document.getElementById("sellForm").addEventListener("submit", async function (event) {
+      event.preventDefault();
+
+      const user = JSON.parse(localStorage.getItem('webuser'));
+      if (!user) {
+        alert('⚠️ Please log in to sell materials.');
+        return;
+      }
+
+      const wasteCategory = document.getElementById("category").value;
+      const quantity = document.getElementById("quantity").value;
+      const quality = document.getElementById("quality").value;
+      const expectedPrice = document.getElementById("price").value;
+      const location = document.getElementById("location").value;
+      const description = document.getElementById("description").value;
+
+      // Validate required fields
+      if (!wasteCategory || !quantity || !quality || !expectedPrice || !location) {
+        alert("Please fill in all required fields.");
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("username", user.name);
+      formData.append("email", user.email);
+      formData.append("location", location);
+      formData.append("wasteCategory", wasteCategory);
+      formData.append("quantity", quantity);
+      formData.append("quality", quality);
+      formData.append("expectedPrice", expectedPrice);
+      formData.append("description", description);
+      formData.append("userId", user.id);
+
+      // Append images
+      const files = document.getElementById("imageUpload").files;
+      for (let i = 0; i < files.length; i++) {
+        formData.append("images", files[i]);
+      }
+
+      try {
+        const submitBtn = document.querySelector('#sellForm .submit-btn');
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Listing...';
+        submitBtn.disabled = true;
+
+        const response = await fetch("http://localhost:3000/submit", {
+          method: "POST",
+          body: formData,
+        });
+
+        if (response.ok) {
+          // Show success message
+          document.getElementById("sellFormContainer").style.display = "none";
+          document.getElementById("thankYouMessage").style.display = "block";
+          
+          // Reset form
+          document.getElementById("sellForm").reset();
+          document.getElementById("previewContainer").innerHTML = "";
+        } else {
+          alert("Submission failed! Please try again.");
+        }
+      } catch (err) {
+        console.error("Error submitting form:", err);
+        alert("Something went wrong. Please check your connection and try again.");
+      } finally {
+        const submitBtn = document.querySelector('#sellForm .submit-btn');
+        submitBtn.innerHTML = 'List Material for Sale';
+        submitBtn.disabled = false;
+      }
+    });
+
+    // Rest of your existing JavaScript functions (addToCart, openComplaintModal, submitComplaint, etc.)
+    // ... [Keep all your existing JavaScript functions from the previous code]
+
+    async function addToCart(item) {
+      const user = JSON.parse(localStorage.getItem('webuser'));
+      if (!user) return alert('⚠️ Please log in first.');
+
+      const res = await fetch('http://localhost:3000/cart/add', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userId: user.id,
+          submissionId: item.submissionId,
+          wasteCategory: item.wasteCategory,
+          quantity: item.quantity,
+          price: item.expextedPrice || 10
+        })
+      });
+
+      const data = await res.json();
+      if (data.success) {
+        alert(`✅ ${item.wasteCategory} added to cart.`);
+        updateCartCount();
+      }
+    }
+
+    // Open complaint modal
+    function openComplaintModal(item) {
+      const user = JSON.parse(localStorage.getItem('webuser'));
+      if (!user) return alert('⚠️ Please log in to file a complaint.');
+
+      currentComplaintItem = item;
+      document.getElementById('complaintSellerInfo').textContent = 
+        `Complaint about: ${item.wasteCategory} from ${item.username}`;
+      document.getElementById('complaintText').value = '';
+      
+      // Load existing complaints
+      loadComplaints(item.submissionId);
+      
+      document.getElementById('complaintModal').style.display = 'flex';
+    }
+
+    // Submit complaint
+    async function submitComplaint() {
+      const user = JSON.parse(localStorage.getItem('webuser'));
+      if (!user) return alert('⚠️ Please log in to file a complaint.');
+
+      const complaintText = document.getElementById('complaintText').value.trim();
+      if (!complaintText) {
+        alert('⚠️ Please enter your complaint description.');
+        return;
+      }
+
+      try {
+        const res = await fetch('http://localhost:3000/complaints/add', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            userId: user.id,
+            userName: user.name,
+            submissionId: currentComplaintItem.submissionId,
+            sellerName: currentComplaintItem.username,
+            materialName: currentComplaintItem.wasteCategory,
+            complaintText: complaintText
+          })
+        });
+
+        const data = await res.json();
+        if (data.success) {
+          alert('✅ Complaint submitted successfully!');
+          document.getElementById('complaintText').value = '';
+          loadComplaints(currentComplaintItem.submissionId);
+          // Refresh cards to update complaint count
+          fetchSubmissions();
+        } else {
+          alert('❌ Failed to submit complaint. Please try again.');
+        }
+      } catch (error) {
+        console.error('Error submitting complaint:', error);
+        alert('❌ An error occurred. Please try again.');
+      }
+    }
+
+    // Load complaints for a specific material
+    async function loadComplaints(submissionId) {
+      try {
+        const res = await fetch(`http://localhost:3000/complaints/${submissionId}`);
+        const data = await res.json();
+        const complaintList = document.getElementById('complaintList');
+        
+        if (data.complaints && data.complaints.length > 0) {
+          complaintList.innerHTML = '<h3 style="text-align: left; margin-bottom: 15px;">Previous Complaints:</h3>' +
+            data.complaints.map(complaint => `
+              <div class="complaint-item">
+                <p><strong>${complaint.complaintText}</strong></p>
+                <div class="complaint-meta">
+                  By: ${complaint.userName} • 
+                  ${new Date(complaint.created_at).toLocaleString()}
+                </div>
+              </div>
+            `).join('');
+        } else {
+          complaintList.innerHTML = '<p style="text-align: center; color: #777;">No complaints yet.</p>';
+        }
+      } catch (error) {
+        console.error('Error loading complaints:', error);
+        document.getElementById('complaintList').innerHTML = '<p style="text-align: center; color: #777;">Error loading complaints.</p>';
+      }
+    }
+
+    // Get complaint count for a material
+    async function getComplaintCount(submissionId) {
+      try {
+        const res = await fetch(`http://localhost:3000/complaints/count/${submissionId}`);
+        const data = await res.json();
+        return data.count || 0;
+      } catch (error) {
+        console.error('Error getting complaint count:', error);
+        return 0;
+      }
+    }
+
+    async function fetchCartItems() {
+      const user = JSON.parse(localStorage.getItem('webuser'));
+      if (!user) return [];
+      
+      try {
+        const res = await fetch(`http://localhost:3000/cart/${user.id}`);
+        const data = await res.json();
+        return data.cart || [];
+      } catch (error) {
+        console.error('Error fetching cart items:', error);
+        return [];
+      }
+    }
+
+    async function openCartPage() {
+      const cartItems = await fetchCartItems();
+      const container = document.getElementById('cartItems');
+      
+      // Calculate totals
+      let totalItems = 0;
+      let totalWeight = 0;
+      let totalPrice = 0;
+      
+      if (cartItems.length === 0) {
+        container.innerHTML = '<p style="text-align: center; font-size: 1.2em; color: #777;">Your cart is empty.</p>';
+      } else {
+        container.innerHTML = cartItems.map(c => {
+          // Calculate item price (assuming price is per kg)
+          const itemPrice = parseFloat(c.price || 10) * parseFloat(c.Quantity);
+          totalItems += 1;
+          totalWeight += parseFloat(c.Quantity);
+          totalPrice += itemPrice;
+          
+          return `
+            <div class="cart-item">
+              <div class="cart-item-info">
+                <h3>${c.WasteCategory || 'Unknown Material'}</h3>
+                <p>📍 ${c.location || 'Site A'} | 👷 ${c.username || 'Unknown Seller'}</p>
+                <p>⚖️ Quantity: ${c.Quantity} kg</p>
+                <p class="cart-item-price">💰 Price: $${itemPrice.toFixed(2)}</p>
+              </div>
+              <button class="btn-remove" onclick="removeFromCart(${c.Cart_ID})">Remove</button>
+            </div>
+          `;
+        }).join('');
+      }
+      
+      // Update summary
+      document.getElementById('totalItems').textContent = totalItems;
+      document.getElementById('totalWeight').textContent = `${totalWeight} kg`;
+      document.getElementById('totalPrice').textContent = `$${totalPrice.toFixed(2)}`;
+      document.getElementById('grandTotal').textContent = `$${totalPrice.toFixed(2)}`;
+    }
+
+    async function removeFromCart(id) {
+      if (!confirm('Remove this item from cart?')) return;
+      const res = await fetch(`http://localhost:3000/cart/${id}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (data.success) {
+        alert('✅ Item removed from cart.');
+        openCartPage();
+        updateCartCount();
+      }
+    }
+
+    async function updateCartCount() {
+      const user = JSON.parse(localStorage.getItem('webuser'));
+      if (!user) return;
+      
+      try {
+        const res = await fetch(`http://localhost:3000/cart/${user.id}`);
+        const data = await res.json();
+        document.getElementById('cartCount').innerText = data.cart?.length || 0;
+      } catch (error) {
+        console.error('Error updating cart count:', error);
+      }
+    }
+
+    function openProfileModal() {
+      const user = JSON.parse(localStorage.getItem('webuser'));
+      if (!user) return alert('⚠️ Not logged in.');
+
+      document.getElementById('profileInfo').innerHTML = `
+        <p><strong>Name:</strong> ${user.name}</p>
+        <p><strong>Email:</strong> ${user.email}</p>
+        <p><strong>Phone:</strong> ${user.phone || 'Not provided'}</p>
+        <p><strong>Role:</strong> ${user.role || 'buyer'}</p>
+      `;
+      document.getElementById('profileModal').style.display = 'flex';
+    }
+
+    function logoutUser() {
+      if (confirm('Are you sure you want to logout?')) {
+        localStorage.removeItem('webuser');
+        window.location.href = '/login.html';
+      }
+    }
+
+    async function renderCards(data) {
+      const container = document.getElementById('card-container');
+      const noData = document.getElementById('no-data');
+      container.innerHTML = '';
+
+      if (data.length === 0) {
+        noData.style.display = 'block';
+        return;
+      }
+
+      noData.style.display = 'none';
+      
+      for (const item of data) {
+        const imgSrc = item.images && item.images[0] 
+          ? `http://localhost:3000/${item.images[0].replace(/\\/g, '/')}`
+          : 'https://via.placeholder.com/300x200?text=No+Image';
+
+        // Get complaint count for this item
+        const complaintCount = await getComplaintCount(item.submissionId);
+
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <img src="${imgSrc}">
+          <div class="card-content">
+            <h3>${item.wasteCategory}</h3>
+            <p>👷 Seller: ${item.username} 
+              ${complaintCount > 0 ? `<span class="complaint-badge">${complaintCount} complaint${complaintCount !== 1 ? 's' : ''}</span>` : ''}
+            </p>
+            <p>📍 Location: ${item.location}</p>
+            <p>⚖️ Quantity: ${item.quantity} kg</p>
+            <p>⚖️ Quality: ${item.quality}</p>
+            <p>💰 Expected Price: $${item.expextedPrice || 'N/A'}</p>
+            <p>🕒 ${new Date(item.submitted_at).toLocaleString()}</p>
+            <div class="actions">
+              <button class="btn-cart" onclick='addToCart(${JSON.stringify(item)})'>🛒 Add to Cart</button>
+            </div>
+            <button class="btn-complaint" onclick='openComplaintModal(${JSON.stringify(item)})'>
+              📝 File Complaint
+            </button>
+          </div>`;
+        container.appendChild(card);
+      }
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).style.display = 'none';
+    }
+
+    function checkout() {
+      const user = JSON.parse(localStorage.getItem('webuser'));
+      if (!user) return alert('⚠️ Please log in to proceed.');
+      
+      const totalItems = document.getElementById('totalItems').textContent;
+      if (totalItems === '0') return alert('⚠️ Your cart is empty.');
+      
+      alert('🚀 Proceeding to checkout! This would integrate with a payment system in a real application.');
+    }
+
+    function applyFilters() {
+      // This function would filter the marketplace items
+      // Implementation depends on your specific filtering needs
+      console.log('Applying filters...');
+    }
+  </script>
+  <script src="roleGuard.js"></script>
+
+</body>
+</html>
